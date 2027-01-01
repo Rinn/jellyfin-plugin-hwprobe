@@ -691,7 +691,12 @@ public static class SpeedAdvisor
     private static IReadOnlyList<ResourceSaving> Common(IEnumerable<IReadOnlyList<ResourceSaving>> comparisons)
     {
         var all = comparisons.ToList();
-        return all.Count == 0 ? [] : [
+        if (all.Count == 0)
+        {
+            return [];
+        }
+
+        return [
             .. all[0]
                 .Select(s => s.Resource)
                 .Where(resource => all.All(c => c.Any(s => s.Resource == resource)))

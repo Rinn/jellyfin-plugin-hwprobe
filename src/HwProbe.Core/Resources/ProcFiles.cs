@@ -24,8 +24,8 @@ public static class ProcFiles
         return fields.Length > 12
             && long.TryParse(fields[11], NumberStyles.None, CultureInfo.InvariantCulture, out var user)
             && long.TryParse(fields[12], NumberStyles.None, CultureInfo.InvariantCulture, out var system)
-            ? user + system
-            : null;
+                ? user + system
+                : null;
     }
 
     /// <summary>Returns the peak resident memory (<c>VmHWM</c>) from <c>/proc/[pid]/status</c>.</summary>

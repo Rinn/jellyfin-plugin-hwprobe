@@ -105,11 +105,13 @@ public sealed class ProbeEngine : IDisposable
             // Only clips that aren't cached count. Each new clip's first step means the one before it is done.
             HashSet<string> begun = new(StringComparer.Ordinal);
             var pending = 0;
-            var steps = Progress is { } progress ? new FixtureStepProgress(step =>
-            {
-                begun.Add(step.Spec.FileName);
-                progress.Report(new ProbeProgress(step.Describe(step.Spec.FileName), Math.Min(begun.Count - 1, pending), run.Total));
-            }) : null;
+            var steps = Progress is { } progress
+                ? new FixtureStepProgress(step =>
+                {
+                    begun.Add(step.Spec.FileName);
+                    progress.Report(new ProbeProgress(step.Describe(step.Spec.FileName), Math.Min(begun.Count - 1, pending), run.Total));
+                })
+                : null;
             var builder = new FixtureBuilder(_runner, ffmpeg, options.FixturesDirectory, options.FixtureTimeout, FixtureDownloader, specs, null) { Progress = steps };
             pending = await builder.PendingAsync(key, caps.Encoders, cancellationToken);
             run.Total -= specs.Count - pending;
@@ -474,9 +476,9 @@ public sealed class ProbeEngine : IDisposable
             var missingDriver = open.Outcome != ProbeOutcome.Pass && candidate.Type is HwType.vaapi or HwType.qsv && run.Host.Os == HostOs.Linux
                 ? DeviceOpenProbe.MissingVaapiDriver(result.Stderr)
                 : null;
-            var hint = notIntel ? Data.Catalog.Text("notIntelGpu")
-                : missingDriver is not null ? Data.Catalog.Text("noVaapiDriver", ("driver", missingDriver))
-                : Hints.For(open.Outcome, candidate.Type, run.Host.Os, inContainer);
+            var hint = notIntel ? Data.Catalog.Text("notIntelGpu") :
+                       missingDriver is not null ? Data.Catalog.Text("noVaapiDriver", ("driver", missingDriver)) :
+                       Hints.For(open.Outcome, candidate.Type, run.Host.Os, inContainer);
             run.Probes.Add(Record(candidate, null, ProbeStage.DeviceOpen, open.Outcome, result, hint, arguments));
             if (open.Outcome == ProbeOutcome.Pass)
             {
@@ -699,15 +701,17 @@ public sealed class ProbeEngine : IDisposable
     /// <returns>The recorded probe.</returns>
     private async Task<ProbeResult> RunCellAsync(Run run, DeviceCandidate candidate, IArgumentSource source, MatrixCell cell, ProbeStage stage, CancellationToken cancellationToken)
     {
-        var what = stage == ProbeStage.Smoke ? "smoke test" : cell.Group switch
-        {
-            MatrixGroup.Decode => "decode " + cell.Key,
-            MatrixGroup.Encode => "encode " + cell.Key,
-            MatrixGroup.Tonemap => "tone mapping " + cell.Key,
-            MatrixGroup.Deinterlace => "deinterlacing " + cell.Key,
-            MatrixGroup.Subtitles => "subtitle burn-in " + cell.Key,
-            _ => cell.Key,
-        };
+        var what = stage == ProbeStage.Smoke
+            ? "smoke test"
+            : cell.Group switch
+            {
+                MatrixGroup.Decode => "decode " + cell.Key,
+                MatrixGroup.Encode => "encode " + cell.Key,
+                MatrixGroup.Tonemap => "tone mapping " + cell.Key,
+                MatrixGroup.Deinterlace => "deinterlacing " + cell.Key,
+                MatrixGroup.Subtitles => "subtitle burn-in " + cell.Key,
+                _ => cell.Key,
+            };
         Progress?.Report(new ProbeProgress($"Testing {(candidate.Type == HwType.none ? "software" : candidate.Type)}: {what}", run.Done, run.Total));
         try
         {
@@ -810,13 +814,10 @@ public sealed class ProbeEngine : IDisposable
                 var invocation = new FfmpegInvocation(run.Options.Ffmpeg.Path, commandLine, args.Environment, run.Options.ProbeTimeout);
                 var ran = await _runner.RunAsync(invocation, ct);
                 var lowPowerDropped = cell.Cell.LowPower && StderrMarkers.LowPowerDisabled.Any(m => ran.Stderr.Contains(m, StringComparison.Ordinal));
-                var outcome = ran.Status == FfmpegRunStatus.LaunchFailed
-                    ? ProbeOutcome.DeviceUnavailable
-                    : software
-                    ? VerdictEvaluator.EvaluateSoftware(ran, MatrixCatalog.Frames)
-                    : lowPowerDropped
-                    ? ProbeOutcome.CodecUnsupported
-                    : VerdictEvaluator.Evaluate(ran, new ProbeExpectation(MatrixCatalog.Frames, StderrMarkers.HardwareFrames(candidate.Type, args.Hwaccel)));
+                var outcome = ran.Status == FfmpegRunStatus.LaunchFailed ? ProbeOutcome.DeviceUnavailable :
+                              software ? VerdictEvaluator.EvaluateSoftware(ran, MatrixCatalog.Frames) :
+                              lowPowerDropped ? ProbeOutcome.CodecUnsupported :
+                              VerdictEvaluator.Evaluate(ran, new ProbeExpectation(MatrixCatalog.Frames, StderrMarkers.HardwareFrames(candidate.Type, args.Hwaccel)));
 
                 // A tone map through OpenCL that fails where OpenCL doesn't start says nothing about the GPU. On AMD, upstream
                 // takes Vulkan instead when the server found interop, which a probe on the OpenCL path can't tell, so there it's untested.
@@ -828,12 +829,12 @@ public sealed class ProbeEngine : IDisposable
                     outcome = amd ? ProbeOutcome.Untested : ProbeOutcome.DeviceUnavailable;
                 }
 
-                var hint = outcome == ProbeOutcome.Pass ? string.Empty
-                    : lowPowerDropped && IntelLowPower(run, candidate) is var gen && LowPowerHost(run.Host).HucRequested(gen) != false && gen != LowPowerSupport.None && !(cell.Cell.OutputCodec == "hevc" && gen == LowPowerSupport.H264Only) ? LowPowerAdvice.Dropped
-                    : cell.Cell.LowPower ? LowPowerAdvice.Remedy(cell.Cell.OutputCodec, LowPowerHost(run.Host), IntelLowPower(run, candidate))
-                    : openclDown ? (amd ? Data.Catalog.Text("amdOpenclTonemap") : Hints.OpenclUnavailable(inContainer))
-                    : cell.Group == MatrixGroup.Tonemap && !cell.Cell.VppTonemap && run.NoOpencl.Contains(candidate) ? Hints.OpenclUnavailable(inContainer)
-                    : Hints.For(outcome, candidate.Type, run.Host.Os, inContainer);
+                var hint = outcome == ProbeOutcome.Pass ? string.Empty :
+                           lowPowerDropped && IntelLowPower(run, candidate) is var gen && LowPowerHost(run.Host).HucRequested(gen) != false && gen != LowPowerSupport.None && !(cell.Cell.OutputCodec == "hevc" && gen == LowPowerSupport.H264Only) ? LowPowerAdvice.Dropped :
+                           cell.Cell.LowPower ? LowPowerAdvice.Remedy(cell.Cell.OutputCodec, LowPowerHost(run.Host), IntelLowPower(run, candidate)) :
+                           openclDown ? (amd ? Data.Catalog.Text("amdOpenclTonemap") : Hints.OpenclUnavailable(inContainer)) :
+                           cell.Group == MatrixGroup.Tonemap && !cell.Cell.VppTonemap && run.NoOpencl.Contains(candidate) ? Hints.OpenclUnavailable(inContainer) :
+                           Hints.For(outcome, candidate.Type, run.Host.Os, inContainer);
                 var recorded = Record(candidate, cell, stage, outcome, ran, hint, commandLine);
 
                 // The deinterlace column is keyed by the hardware filter family that did the work.

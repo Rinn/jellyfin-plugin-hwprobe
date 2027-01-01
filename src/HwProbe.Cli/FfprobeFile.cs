@@ -108,10 +108,10 @@ internal static class FfprobeFile
     /// <param name="pixelFormat">The pixel format.</param>
     /// <returns>The bit depth.</returns>
     private static int BitDepth(JsonElement stream, string? pixelFormat) =>
-        int.TryParse(Text(stream, "bits_per_raw_sample"), CultureInfo.InvariantCulture, out var bits) && bits > 0 ? bits
-        : pixelFormat?.Contains("12", StringComparison.Ordinal) == true ? 12
-        : pixelFormat?.Contains("10", StringComparison.Ordinal) == true ? 10
-        : 8;
+        int.TryParse(Text(stream, "bits_per_raw_sample"), CultureInfo.InvariantCulture, out var bits) && bits > 0 ? bits :
+        pixelFormat?.Contains("12", StringComparison.Ordinal) == true ? 12 :
+        pixelFormat?.Contains("10", StringComparison.Ordinal) == true ? 10 :
+        8;
 
     /// <summary>Parses a rational frame rate such as <c>24000/1001</c>.</summary>
     /// <param name="rate">The rate.</param>

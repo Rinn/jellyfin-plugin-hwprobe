@@ -15,8 +15,8 @@ public sealed record LowPowerHost(HostOs Os, bool InContainer, bool I915Loaded, 
     /// <returns>True or false when known; null when enable_guc is unreadable, or -1 on a generation whose default isn't known here.</returns>
     /// <remarks>Since kernel 5.x, uc_expand_default_options (intel_uc.c) resolves -1 into a per-device copy, so sysfs keeps showing -1. The default is off before Gen 12, so -1 on a known Gen 9 or older GPU means no HuC.</remarks>
     public bool? HucRequested(LowPowerSupport support) =>
-        !int.TryParse(EnableGuc, NumberStyles.Integer, CultureInfo.InvariantCulture, out var value) ? null
-        : value >= 0 ? (value & 2) != 0
-        : support is LowPowerSupport.None or LowPowerSupport.H264Only ? false
-        : null;
+        !int.TryParse(EnableGuc, NumberStyles.Integer, CultureInfo.InvariantCulture, out var value) ? null :
+        value >= 0 ? (value & 2) != 0 :
+        support is LowPowerSupport.None or LowPowerSupport.H264Only ? false :
+        null;
 }

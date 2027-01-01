@@ -138,11 +138,9 @@ public static partial class SpeedMeter
 
         // Copies that fail rather than fall behind usually hit the driver's limit on sessions at once (NVENC has one).
         var hostLimited = refused is { } limit && limit.Copies == streams + 1 && streams > 0;
-        var note = hostLimited && refused is { } named
-            ? LimitNote(named)
-            : erroredAt == streams + 1
-            ? string.Create(CultureInfo.InvariantCulture, $"{erroredAt} at once failed to start, likely the driver's limit on sessions rather than speed.")
-            : null;
+        var note = hostLimited && refused is { } named ? LimitNote(named) :
+                   erroredAt == streams + 1 ? string.Create(CultureInfo.InvariantCulture, $"{erroredAt} at once failed to start, likely the driver's limit on sessions rather than speed.") :
+                   null;
 
         // A session limit stops the count as the cap does, so it's marked capped: at least that many keep up.
         return new SpeedMeasurement(fps, streams, streams == MaxStreams || note is not null, note) { Resources = resources, Interrupted = cutOff, HostLimited = hostLimited };

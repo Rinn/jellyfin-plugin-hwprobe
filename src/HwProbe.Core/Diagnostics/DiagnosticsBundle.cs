@@ -115,9 +115,9 @@ public static partial class DiagnosticsBundle
     /// <param name="arguments">The launch's arguments.</param>
     /// <returns>e.g. <c>hwaccels</c> or <c>h-filter-scale_cuda</c>; null when the launch isn't a listing.</returns>
     private static string? ListingName(string arguments) =>
-        _listings.Contains(arguments, StringComparer.Ordinal) ? arguments[1..]
-        : arguments.StartsWith("-h filter=", StringComparison.Ordinal) ? "h-filter-" + arguments["-h filter=".Length..]
-        : null;
+        _listings.Contains(arguments, StringComparer.Ordinal) ? arguments[1..] :
+        arguments.StartsWith("-h filter=", StringComparison.Ordinal) ? "h-filter-" + arguments["-h filter=".Length..] :
+        null;
 
     /// <summary>Describes a launch in <c>#</c> lines, as corpus files start.</summary>
     /// <param name="run">The launch.</param>

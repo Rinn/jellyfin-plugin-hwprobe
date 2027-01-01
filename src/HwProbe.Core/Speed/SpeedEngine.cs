@@ -133,11 +133,13 @@ public sealed class SpeedEngine : IDisposable
             // Only clips that aren't cached count. Each new clip's first step means the one before it is done.
             var clipsTotal = 0;
             HashSet<string> begun = new(StringComparer.Ordinal);
-            var clipSteps = progress is null ? null : new FixtureStepProgress(step =>
-            {
-                begun.Add(step.Spec.FileName);
-                progress.Report(new SpeedProgress(0, total, null) { Preparing = Preparing(step, names), ClipsDone = Math.Min(begun.Count - 1, clipsTotal), ClipsTotal = clipsTotal });
-            });
+            var clipSteps = progress is null
+                ? null
+                : new FixtureStepProgress(step =>
+                {
+                    begun.Add(step.Spec.FileName);
+                    progress.Report(new SpeedProgress(0, total, null) { Preparing = Preparing(step, names), ClipsDone = Math.Min(begun.Count - 1, clipsTotal), ClipsTotal = clipsTotal });
+                });
             var clips = await BuildClipsAsync(options, caps, tests, speed.Settings, clipSteps, pending => clipsTotal = pending, cancellationToken);
             progress?.Report(new SpeedProgress(0, total, null) { ClipsDone = clipsTotal, ClipsTotal = clipsTotal });
             foreach (var (type, device) in measured)
@@ -160,9 +162,9 @@ public sealed class SpeedEngine : IDisposable
                     if (test.AudioOnly)
                     {
                         var audio = missing is null ? SpeedVariants.Audio(test, speed.Settings, Paths(clips)) : null;
-                        var measuredAudio = source is null ? new SpeedResult(type, device, test.Key, string.Empty, null, null, false, "The device didn't open.")
-                            : audio is null ? new SpeedResult(type, device, test.Key, string.Empty, null, null, false, missing)
-                            : await MeasureOrReuseAsync(options, speed, caps.VersionLine, resultsCache, type, device, test, ct => AudioCommandAsync(source, audio, ct), (timeUp, ct) => MeasureAudioAsync(options, speed.Method, speed.MeasureResources, source, test, audio, timeUp, ct), cancellationToken);
+                        var measuredAudio = source is null ? new SpeedResult(type, device, test.Key, string.Empty, null, null, false, "The device didn't open.") :
+                                            audio is null ? new SpeedResult(type, device, test.Key, string.Empty, null, null, false, missing) :
+                                            await MeasureOrReuseAsync(options, speed, caps.VersionLine, resultsCache, type, device, test, ct => AudioCommandAsync(source, audio, ct), (timeUp, ct) => MeasureAudioAsync(options, speed.Method, speed.MeasureResources, source, test, audio, timeUp, ct), cancellationToken);
                         var describedAudio = Describe(test, measuredAudio);
                         results.Add(describedAudio);
                         progress?.Report(new SpeedProgress(++done, total, describedAudio) { ClipsDone = clipsTotal, ClipsTotal = clipsTotal });
@@ -184,10 +186,10 @@ public sealed class SpeedEngine : IDisposable
                     var noLowPower = cell.LowPower && test.OutputCodec is { } codec && speed.LowPowerUnsupported.Contains((type, device, codec))
                         ? $"Not measured: this GPU has no low-power {SpeedTestText.CodecName(codec)} encoder, so ffmpeg would encode in normal mode."
                         : null;
-                    var result = source is null ? new SpeedResult(type, device, test.Key, string.Empty, null, null, false, "The device didn't open.")
-                        : missing is not null ? new SpeedResult(type, device, test.Key, string.Empty, null, null, false, missing)
-                        : noLowPower is not null ? new SpeedResult(type, device, test.Key, string.Empty, null, null, false, noLowPower)
-                        : await MeasureOrReuseAsync(options, speed, caps.VersionLine, resultsCache, type, device, test, ct => CommandAsync(source, type, device, test, cell, ct), (timeUp, ct) => MeasureAsync(options, speed.Method, speed.MeasureResources, source, type, device, test, cell, timeUp, ct), cancellationToken);
+                    var result = source is null ? new SpeedResult(type, device, test.Key, string.Empty, null, null, false, "The device didn't open.") :
+                                 missing is not null ? new SpeedResult(type, device, test.Key, string.Empty, null, null, false, missing) :
+                                 noLowPower is not null ? new SpeedResult(type, device, test.Key, string.Empty, null, null, false, noLowPower) :
+                                 await MeasureOrReuseAsync(options, speed, caps.VersionLine, resultsCache, type, device, test, ct => CommandAsync(source, type, device, test, cell, ct), (timeUp, ct) => MeasureAsync(options, speed.Method, speed.MeasureResources, source, type, device, test, cell, timeUp, ct), cancellationToken);
                     var described = Describe(test, result);
                     results.Add(described);
                     progress?.Report(new SpeedProgress(++done, total, described) { ClipsDone = clipsTotal, ClipsTotal = clipsTotal });
@@ -605,10 +607,10 @@ public sealed class SpeedEngine : IDisposable
 
                 // A hardware column needs the step it's about on the GPU: the encode for a transcode, the decode for a decode test. Software has its own column.
                 var softwareDecode = type != HwType.none && args.Hwaccel is null && args.HardwareDecoder is null;
-                var softwareStep = type == HwType.none ? null
-                    : test.DecodeOnly ? (softwareDecode ? "decoded" : null)
-                    : args.HardwareEncoder ? null
-                    : "encoded";
+                var softwareStep = type == HwType.none ? null :
+                                   test.DecodeOnly ? (softwareDecode ? "decoded" : null) :
+                                   args.HardwareEncoder ? null :
+                                   "encoded";
 
                 // Decoding the probe found failing is named as the reason, as the advice to untick that codec is.
                 if (softwareStep is not null)

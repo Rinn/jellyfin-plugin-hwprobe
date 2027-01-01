@@ -27,9 +27,10 @@ public sealed record ServerSettings(EncodingOptions Encoding, TrickplayOptions T
     /// <summary>Reads a value.</summary>
     /// <param name="key">A known setting key.</param>
     /// <returns>The value in the form history entries store it.</returns>
-    public string Read(string key) => IsTrickplay(key) ? TrickplaySettings.Read(Trickplay, key)
-        : StreamingSettings.IsKnown(key) ? StreamingSettings.Read(Streaming, key)
-        : EncodingSettings.Read(Encoding, key);
+    public string Read(string key) =>
+        IsTrickplay(key) ? TrickplaySettings.Read(Trickplay, key) :
+        StreamingSettings.IsKnown(key) ? StreamingSettings.Read(Streaming, key) :
+        EncodingSettings.Read(Encoding, key);
 
     /// <summary>Writes a value.</summary>
     /// <param name="key">A known setting key.</param>

@@ -441,16 +441,16 @@ public sealed partial class Catalog
         {
             var steps = suite.Steps;
             var wrong =
-                !backends.Contains(suite.Backends) ? $"backends {suite.Backends}"
-                : suite.Requires is not (null or "lowPower") ? $"requires {suite.Requires}"
-                : suite.ThreadSteps == (steps.Count > 0) ? "steps (one of steps or threadSteps)"
-                : suite.Videos.Concat(steps.SelectMany(s => s.Videos ?? [])).FirstOrDefault(v => !videos.Contains(v)) is { } video ? $"video {video}"
-                : suite.Outputs.Concat(steps.SelectMany(s => s.Outputs ?? [])).FirstOrDefault(o => !outputs.Contains(o)) is { } output ? $"output {output}"
-                : suite.Audios.FirstOrDefault(a => !audios.Contains(a)) is { } audio ? $"audio {audio}"
-                : steps.FirstOrDefault(s => s.Backends?.Contains(HwType.none) == true) is { } software ? $"backend none on step {software.Label} (steps are for hardware backends)"
-                : suite.ThreadSteps && !suite.ThreadLabel.Contains("{n}", StringComparison.Ordinal) ? "threadLabel (it requires {n})"
-                : steps.SelectMany(s => s.Options).FirstOrDefault(o => Option(o.Key) is not { } known || !known.Takes(o.Value) || SpeedSettingsOptions.Apply(new SpeedSettings(), o.Key, o.Value) is null) is { Key: not null } option ? $"option {option.Key}={option.Value}"
-                : null;
+                !backends.Contains(suite.Backends) ? $"backends {suite.Backends}" :
+                suite.Requires is not (null or "lowPower") ? $"requires {suite.Requires}" :
+                suite.ThreadSteps == (steps.Count > 0) ? "steps (one of steps or threadSteps)" :
+                suite.Videos.Concat(steps.SelectMany(s => s.Videos ?? [])).FirstOrDefault(v => !videos.Contains(v)) is { } video ? $"video {video}" :
+                suite.Outputs.Concat(steps.SelectMany(s => s.Outputs ?? [])).FirstOrDefault(o => !outputs.Contains(o)) is { } output ? $"output {output}" :
+                suite.Audios.FirstOrDefault(a => !audios.Contains(a)) is { } audio ? $"audio {audio}" :
+                steps.FirstOrDefault(s => s.Backends?.Contains(HwType.none) == true) is { } software ? $"backend none on step {software.Label} (steps are for hardware backends)" :
+                suite.ThreadSteps && !suite.ThreadLabel.Contains("{n}", StringComparison.Ordinal) ? "threadLabel (it requires {n})" :
+                steps.SelectMany(s => s.Options).FirstOrDefault(o => Option(o.Key) is not { } known || !known.Takes(o.Value) || SpeedSettingsOptions.Apply(new SpeedSettings(), o.Key, o.Value) is null) is { Key: not null } option ? $"option {option.Key}={option.Value}" :
+                null;
             if (wrong is not null)
             {
                 throw new InvalidDataException($"catalog.yaml: suite {suite.Key} has an unknown {wrong}.");

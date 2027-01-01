@@ -54,9 +54,9 @@ public static partial class DeviceOpenProbe
     public static ProbeOutcome EvaluateOpencl(FfmpegRunResult result)
     {
         ArgumentNullException.ThrowIfNull(result);
-        return result.Status == FfmpegRunStatus.TimedOut ? ProbeOutcome.Timeout
-            : VerdictEvaluator.Crashed(result) ? ProbeOutcome.DeviceUnavailable
-            : GenericOutcome(result.Stderr);
+        return result.Status == FfmpegRunStatus.TimedOut ? ProbeOutcome.Timeout :
+               VerdictEvaluator.Crashed(result) ? ProbeOutcome.DeviceUnavailable :
+               GenericOutcome(result.Stderr);
     }
 
     /// <summary>Classifies a device-open run.</summary>

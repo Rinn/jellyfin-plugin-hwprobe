@@ -7,10 +7,10 @@ public sealed class HostPlatform : IHostPlatform
 {
     /// <inheritdoc/>
     public HostOs Os { get; } =
-        OperatingSystem.IsLinux() ? HostOs.Linux
-        : OperatingSystem.IsWindows() ? HostOs.Windows
-        : OperatingSystem.IsMacOS() ? HostOs.MacOS
-        : HostOs.Other;
+        OperatingSystem.IsLinux() ? HostOs.Linux :
+        OperatingSystem.IsWindows() ? HostOs.Windows :
+        OperatingSystem.IsMacOS() ? HostOs.MacOS :
+        HostOs.Other;
 
     /// <inheritdoc/>
     public string OsDescription => RuntimeInformation.OSDescription;

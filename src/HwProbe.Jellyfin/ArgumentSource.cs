@@ -205,8 +205,9 @@ public sealed class ArgumentSource : IArgumentSource
 
         return new ProbeArguments(inputArgs, filterArgs, encoder, childEnvironment)
         {
-            EncoderArgs = cell.FullQuality ? " " + _helper.GetVideoQualityParam(state, encoder, options, EncoderPreset.veryfast).Trim()
-                : lowPower ? " " + LowPowerArg : string.Empty,
+            EncoderArgs = cell.FullQuality ? " " + _helper.GetVideoQualityParam(state, encoder, options, EncoderPreset.veryfast).Trim() :
+                          lowPower ? " " + LowPowerArg :
+                          string.Empty,
             AudioArgs = cell.FullQuality && state.AudioStream is not null ? " " + _helper.GetProgressiveVideoAudioArguments(state, options).Trim() : string.Empty,
             InputArgument = inputArgument,
             Threads = cell.FullQuality ? EncodingHelper.GetNumberOfThreads(state, options, encoder) : null,

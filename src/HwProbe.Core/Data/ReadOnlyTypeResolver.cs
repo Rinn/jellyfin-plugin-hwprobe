@@ -18,9 +18,9 @@ internal sealed class ReadOnlyTypeResolver : INodeTypeResolver
         }
 
         var definition = currentType.GetGenericTypeDefinition();
-        var replacement = definition == typeof(IReadOnlyList<>) ? typeof(List<>)
-            : definition == typeof(IReadOnlyDictionary<,>) ? typeof(Dictionary<,>)
-            : null;
+        var replacement = definition == typeof(IReadOnlyList<>) ? typeof(List<>) :
+                          definition == typeof(IReadOnlyDictionary<,>) ? typeof(Dictionary<,>) :
+                          null;
         if (replacement is null)
         {
             return false;

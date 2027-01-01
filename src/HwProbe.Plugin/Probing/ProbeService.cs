@@ -138,11 +138,11 @@ public sealed partial class ProbeService : IDisposable
                         : status;
                 }
 
-                var phase = _speedCancel?.IsCancellationRequested == true ? SpeedPhase.Cancelling
-                    : pause.IsHolding ? SpeedPhase.Deferring
-                    : pause.IsPaused ? (pause.IsWaiting ? SpeedPhase.Paused : SpeedPhase.Pausing)
-                    : _measuringSince is null ? SpeedPhase.Preparing
-                    : SpeedPhase.Measuring;
+                var phase = _speedCancel?.IsCancellationRequested == true ? SpeedPhase.Cancelling :
+                            pause.IsHolding ? SpeedPhase.Deferring :
+                            pause.IsPaused ? (pause.IsWaiting ? SpeedPhase.Paused : SpeedPhase.Pausing) :
+                            _measuringSince is null ? SpeedPhase.Preparing :
+                            SpeedPhase.Measuring;
                 var now = _time.GetUtcNow();
                 return status with
                 {
@@ -364,11 +364,13 @@ public sealed partial class ProbeService : IDisposable
     {
         lock (_speedSoFar)
         {
-            return _speedRunning is not { } speed ? null : _speedJson ??= SpeedReportStore.Serialize(new SpeedReport(_time.GetUtcNow(), new FfmpegSummary(string.Empty, "Server", "unknown", true), speed.Method, [.. _speedSoFar])
-            {
-                Settings = speed.Settings,
-                Repeats = speed.Repeats,
-            });
+            return _speedRunning is not { } speed
+                ? null
+                : _speedJson ??= SpeedReportStore.Serialize(new SpeedReport(_time.GetUtcNow(), new FfmpegSummary(string.Empty, "Server", "unknown", true), speed.Method, [.. _speedSoFar])
+                {
+                    Settings = speed.Settings,
+                    Repeats = speed.Repeats,
+                });
         }
     }
 

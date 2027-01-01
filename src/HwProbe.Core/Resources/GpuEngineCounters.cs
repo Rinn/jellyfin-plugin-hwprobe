@@ -26,7 +26,7 @@ public static class GpuEngineCounters
         var end = instance.Length > Prefix.Length ? instance.IndexOf('_', Prefix.Length) : -1;
         return instance.StartsWith(Prefix, StringComparison.Ordinal) && end > Prefix.Length
             && int.TryParse(instance.AsSpan(Prefix.Length, end - Prefix.Length), NumberStyles.None, CultureInfo.InvariantCulture, out var pid)
-            ? pid
-            : null;
+                ? pid
+                : null;
     }
 }
