@@ -193,7 +193,7 @@ public sealed class ArgumentSource : IArgumentSource
             : filterArgs;
 
         // With VPP on, Intel's QSV chains tag the video as HDR for tone-mapping, leave OpenCL off, and add the VPP tone-map only after a hardware decoder, so a video decoded in software differs from its untone-mapped chain in the tags alone (EncodingHelper.GetIntelQsvVaapiVidFiltersPrefered and GetIntelQsvDx11VidFiltersPrefered, v12.2).
-        var untonemapped = cell.Tonemap
+        var untonemapped = cell.Tonemap || cell.VppTonemap || cell.VideoToolboxTonemap == true
             ? _helper.GetVideoProcessingFilterParam(state, CreateOptions(type, device, cell with { Tonemap = false, VppTonemap = false, VideoToolboxTonemap = false }), encoder)
             : filterArgs;
         var tonemapDropped = !string.Equals(filterArgs, untonemapped, StringComparison.Ordinal)
@@ -221,7 +221,7 @@ public sealed class ArgumentSource : IArgumentSource
             LowPowerEncoder = lowPower,
             HardwareDecoder = _helper.HardwareDecoder(state, options),
             HardwareEncoder = !string.Equals(encoder, softwareEncoder, StringComparison.Ordinal),
-            HardwareTonemap = !tonemapDropped && !string.Equals(filterArgs, withoutTonemap, StringComparison.Ordinal),
+            HardwareTonemap = !string.Equals(filterArgs, withoutTonemap, StringComparison.Ordinal),
             TonemapDropped = tonemapDropped,
             HardwareDeinterlacer = cell.Interlaced ? HardwareDeinterlacer(state, options, filterArgs) : null,
             OutputWidth = outputWidth,

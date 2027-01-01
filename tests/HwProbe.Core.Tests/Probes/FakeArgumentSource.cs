@@ -62,7 +62,7 @@ internal sealed class FakeArgumentSource : IArgumentSource, IArgumentSourceFacto
             LowPowerEncoder = cell.LowPower,
             EncoderArgs = cell.LowPower ? " -low_power 1" : string.Empty,
             InputArgument = cell.SourcePath is null ? null : $"-i file:\"{cell.SourcePath}\"",
-            HardwareTonemap = cell.Tonemap && !TonemapDropped,
+            HardwareTonemap = cell.Tonemap,
             TonemapDropped = cell.Tonemap && TonemapDropped,
             HardwareDeinterlacer = cell.Interlaced && !NoHardwareDeinterlace ? "videotoolbox" : null,
         };

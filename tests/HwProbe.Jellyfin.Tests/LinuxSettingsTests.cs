@@ -31,20 +31,26 @@ public sealed class LinuxSettingsTests
         Assert.False(args.TonemapDropped);
     }
 
-    /// <summary>With VPP on and the video decoded in software, QSV adds no tone-map filter, and VAAPI tone-maps with OpenCL; neither is a VPP tone-map.</summary>
-    /// <param name="type">QSV or VAAPI.</param>
+    /// <summary>With VPP on and the video decoded in software, QSV adds no tone-map filter for HDR10, with Enable Tone mapping on or off; QSV tone-maps HLG with OpenCL, SDR needs none, and VAAPI and software tone-map HDR10 themselves.</summary>
+    /// <param name="type">The backend.</param>
+    /// <param name="transfer">The source's colour transfer, or null for an untagged SDR source.</param>
+    /// <param name="tonemap">Whether Enable Tone mapping is on.</param>
     /// <param name="dropped">Whether the tone-map is dropped.</param>
     /// <returns>A task representing the test.</returns>
     [Theory(Skip = Skip, SkipUnless = nameof(TestEnvironment.IsLinux), SkipType = typeof(TestEnvironment))]
-    [InlineData(HwType.qsv, true)]
-    [InlineData(HwType.vaapi, false)]
-    public async Task VppTonemapAfterSoftwareDecodeIsDroppedOnQsvOnly(HwType type, bool dropped)
+    [InlineData(HwType.qsv, "smpte2084", true, true)]
+    [InlineData(HwType.qsv, "smpte2084", false, true)]
+    [InlineData(HwType.qsv, "arib-std-b67", true, false)]
+    [InlineData(HwType.qsv, null, true, false)]
+    [InlineData(HwType.vaapi, "smpte2084", true, false)]
+    [InlineData(HwType.none, "smpte2084", true, false)]
+    public async Task VppTonemapAfterSoftwareDecodeIsDroppedOnlyForHdr10OnQsv(HwType type, string? transfer, bool tonemap, bool dropped)
     {
-        var vpp = Assert.Single(MatrixCatalog.For(type), c => c.Cell.VppTonemap).Cell with { HardwareDecode = false };
+        var vpp = Assert.Single(MatrixCatalog.For(HwType.qsv), c => c.Cell.VppTonemap).Cell with { HardwareDecode = false, ColorTransfer = transfer, Tonemap = tonemap };
 
         var args = await BuildAsync(type, vpp);
 
-        Assert.Equal((dropped, false), (args.TonemapDropped, args.HardwareTonemap));
+        Assert.Equal(dropped, args.TonemapDropped);
     }
 
     /// <summary>With "Prefer OS native decoders" off, QSV decodes with a different decoder.</summary>

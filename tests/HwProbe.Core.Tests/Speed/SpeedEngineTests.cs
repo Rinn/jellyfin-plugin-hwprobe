@@ -22,20 +22,26 @@ public sealed class SpeedEngineTests : IDisposable
     private readonly EngineRunner _runner = new();
     private readonly FakeArgumentSource _arguments = new();
 
-    /// <summary>With VPP tone mapping on, a test whose arguments have no tone-map filter isn't measured, and says why; one that has it is.</summary>
-    /// <param name="tonemapDropped">Whether the arguments have no tone-map filter.</param>
+    /// <summary>With VPP tone mapping on, a test whose arguments have no tone-map filter isn't measured, and says why.</summary>
     /// <returns>A task representing the test.</returns>
-    [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public async Task DroppedTonemapIsNotMeasured(bool tonemapDropped)
+    [Fact]
+    public async Task DroppedTonemapIsNotMeasured()
     {
-        _arguments.TonemapDropped = tonemapDropped;
+        _arguments.TonemapDropped = true;
 
         var result = await RunVppAsync(reuse: false);
 
-        Assert.Equal(tonemapDropped, result.Note == Catalog.Text("noteTonemapDropped"));
-        Assert.Equal(!tonemapDropped, _runner.Calls.Any(c => c.Contains("-stream_loop", StringComparison.Ordinal)));
+        Assert.Equal((null, Catalog.Text("noteTonemapDropped")), (result.Fps, result.Note));
+    }
+
+    /// <summary>With VPP tone mapping on, a test whose arguments have a tone-map filter is measured.</summary>
+    /// <returns>A task representing the test.</returns>
+    [Fact]
+    public async Task KeptTonemapIsMeasured()
+    {
+        var result = await RunVppAsync(reuse: false);
+
+        Assert.NotNull(result.Fps);
     }
 
     /// <summary>A saved measurement of the same command isn't reused once the tone map is known to be dropped.</summary>
