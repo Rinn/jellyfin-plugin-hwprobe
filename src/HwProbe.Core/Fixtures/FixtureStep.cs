@@ -13,8 +13,8 @@ public sealed record FixtureStep(FixtureSpec Spec, FixtureAction Action, long Do
     /// <param name="name">What the clip is called.</param>
     /// <returns>e.g. <c>Downloading Animation: 5 of 14 MB</c>.</returns>
     public string Describe(string name) =>
-        Action == FixtureAction.Generating ? "Generating " + name
-        : Total >= 1_000_000 ? string.Create(CultureInfo.InvariantCulture, $"Downloading {name}: {Done / 1_000_000} of {Math.Round(Total / 1_000_000.0):0} MB")
-        : Total > 0 ? string.Create(CultureInfo.InvariantCulture, $"Downloading {name}: {Done / 1000} of {Math.Round(Total / 1000.0):0} KB")
-        : "Downloading " + name;
+        Action == FixtureAction.Generating ? "Generating " + name :
+        Total >= 1_000_000 ? string.Create(CultureInfo.InvariantCulture, $"Downloading {name}: {Done / 1_000_000} of {Math.Round(Total / 1_000_000.0):0} MB") :
+        Total > 0 ? string.Create(CultureInfo.InvariantCulture, $"Downloading {name}: {Done / 1000} of {Math.Round(Total / 1000.0):0} KB") :
+        "Downloading " + name;
 }

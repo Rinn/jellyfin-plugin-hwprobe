@@ -101,7 +101,7 @@ public sealed class CatalogSetting
     /// <param name="value">The value.</param>
     /// <returns>Whether it's valid.</returns>
     public bool Takes(string value) =>
-        Switch ? value is "true" or "false"
-        : Range is [var low, var high] ? int.TryParse(value, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var n) && n >= low && n <= high
-        : Choices?.Any(c => c.Key == value) == true;
+        Switch ? value is "true" or "false" :
+        Range is [var low, var high] ? int.TryParse(value, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var n) && n >= low && n <= high :
+        Choices?.Any(c => c.Key == value) == true;
 }

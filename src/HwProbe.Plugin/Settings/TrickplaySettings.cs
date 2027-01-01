@@ -34,9 +34,9 @@ public static class TrickplaySettings
     public static string Read(TrickplayOptions options, string key)
     {
         ArgumentNullException.ThrowIfNull(options);
-        return _flags.TryGetValue(key, out var flag) ? EncodingSettings.Format(flag.Get(options))
-            : _numbers.TryGetValue(key, out var number) ? number.Get(options).ToString(CultureInfo.InvariantCulture)
-            : throw new ArgumentException($"Unknown setting {key}.", nameof(key));
+        return _flags.TryGetValue(key, out var flag) ? EncodingSettings.Format(flag.Get(options)) :
+               _numbers.TryGetValue(key, out var number) ? number.Get(options).ToString(CultureInfo.InvariantCulture) :
+               throw new ArgumentException($"Unknown setting {key}.", nameof(key));
     }
 
     /// <summary>Writes a value.</summary>

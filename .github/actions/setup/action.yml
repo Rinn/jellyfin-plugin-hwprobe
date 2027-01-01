@@ -1,5 +1,5 @@
 name: Set up .NET
-description: Installs the .NET 10 SDK and restores the NuGet package cache.
+description: Installs the .NET 10 SDK, restores the NuGet package cache, and locks restores to the lock files.
 inputs:
   nuget-cache:
     description: build, or package for jobs that publish self-contained CLI builds, whose runtime packs the other jobs don't need.
@@ -15,3 +15,7 @@ runs:
         path: ~/.nuget/packages
         key: nuget-${{ inputs.nuget-cache }}-${{ runner.os }}-${{ hashFiles('**/packages.lock.json', 'global.json') }}
         restore-keys: nuget-${{ inputs.nuget-cache }}-${{ runner.os }}-
+    # Set here rather than on GITHUB_ACTIONS in Directory.Build.props: Dependabot's updater sees GITHUB_ACTIONS too, and has to rewrite the lock files.
+    - name: Lock restores to the lock files
+      shell: bash
+      run: echo "RestoreLockedMode=true" >> "$GITHUB_ENV"

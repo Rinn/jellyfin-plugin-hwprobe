@@ -36,10 +36,10 @@ public static class LowPowerAdvice
     /// <returns>Remedy text.</returns>
     /// <remarks>From Jellyfin's Intel guide, which says Gen 9.x graphics support "non-LP and LP (H.264 only) encoding".</remarks>
     public static string Remedy(string codec, LowPowerHost host, LowPowerSupport support) =>
-        support == LowPowerSupport.None ? Catalog.Text("lowPowerNone")
-        : codec == "hevc" && support == LowPowerSupport.H264Only ? Catalog.Text("lowPowerHevcGen9")
-        : codec == "hevc" ? Catalog.Text("lowPowerHevcMaybeGen9", ("remedy", Remedy(host)))
-        : Remedy(host);
+        support == LowPowerSupport.None ? Catalog.Text("lowPowerNone") :
+        codec == "hevc" && support == LowPowerSupport.H264Only ? Catalog.Text("lowPowerHevcGen9") :
+        codec == "hevc" ? Catalog.Text("lowPowerHevcMaybeGen9", ("remedy", Remedy(host))) :
+        Remedy(host);
 
     /// <summary>Returns the remedy for a failed low-power encode.</summary>
     /// <param name="host">The host facts.</param>

@@ -276,9 +276,9 @@ public static class SettingsAdvisor
     /// <param name="advice">The advice.</param>
     /// <returns>The label, prefixed for trickplay options and for codecs and bit depths in the decoding list.</returns>
     private static string Qualified(SettingAdvice advice) =>
-        advice.Section == TrickplaySection ? "Trickplay: " + advice.Label
-        : advice.Setting.StartsWith("HardwareDecodingCodecs:", StringComparison.Ordinal) || advice.Setting.StartsWith("EnableDecodingColorDepth", StringComparison.Ordinal) ? "Hardware decoding: " + advice.Label
-        : advice.Label;
+        advice.Section == TrickplaySection ? "Trickplay: " + advice.Label :
+        advice.Setting.StartsWith("HardwareDecodingCodecs:", StringComparison.Ordinal) || advice.Setting.StartsWith("EnableDecodingColorDepth", StringComparison.Ordinal) ? "Hardware decoding: " + advice.Label :
+        advice.Label;
 
     /// <summary>Builds advice from one test's outcome.</summary>
     /// <param name="section">The page heading.</param>

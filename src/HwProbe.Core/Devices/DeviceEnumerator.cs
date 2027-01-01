@@ -46,9 +46,11 @@ public sealed class DeviceEnumerator
     /// <param name="entries">Paths from the directory listing.</param>
     /// <returns>The sorted paths.</returns>
     private static List<string> SortNodes(IReadOnlyList<string> entries) =>
-        [.. entries
-            .OrderBy(p => int.TryParse(Path.GetFileName(p)["renderD".Length..], CultureInfo.InvariantCulture, out var n) ? n : int.MaxValue)
-            .ThenBy(p => p, StringComparer.Ordinal)];
+        [
+            .. entries
+                .OrderBy(p => int.TryParse(Path.GetFileName(p)["renderD".Length..], CultureInfo.InvariantCulture, out var n) ? n : int.MaxValue)
+                .ThenBy(p => p, StringComparer.Ordinal),
+        ];
 
     /// <summary>Returns the device selectors one backend takes on this OS.</summary>
     /// <param name="type">The backend.</param>

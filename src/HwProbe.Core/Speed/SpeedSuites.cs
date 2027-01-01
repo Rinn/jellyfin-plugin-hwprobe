@@ -90,9 +90,11 @@ public static class SpeedSuites
         ArgumentNullException.ThrowIfNull(suite);
         if (!suite.ThreadSteps)
         {
-            return [.. suite.Steps
-                .Where(s => s.Backends is null || hardware is null || s.Backends.Contains(hardware.Value))
-                .Select(s => new SuiteStep(s.Label, s.Options, s.Videos ?? suite.Videos, s.Outputs ?? suite.Outputs) { HardwareOnly = s.Backends is not null, Audios = suite.Audios })];
+            return [
+                .. suite.Steps
+                    .Where(s => s.Backends is null || hardware is null || s.Backends.Contains(hardware.Value))
+                    .Select(s => new SuiteStep(s.Label, s.Options, s.Videos ?? suite.Videos, s.Outputs ?? suite.Outputs) { HardwareOnly = s.Backends is not null, Audios = suite.Audios }),
+            ];
         }
 
         // Auto is the option's own first choice; limits are labelled from the suite's pattern.
@@ -110,7 +112,9 @@ public static class SpeedSuites
 
         limits.Add(processorCount);
         var values = limits.Select(n => n.ToString(CultureInfo.InvariantCulture)).Where(option.Takes).Distinct(StringComparer.Ordinal);
-        return [.. new[] { (auto.Key, auto.Label) }.Concat(values.Select(v => (v, (v == "1" ? suite.ThreadLabelOne : suite.ThreadLabel).Replace("{n}", v, StringComparison.Ordinal))))
-            .Select(v => new SuiteStep(v.Item2, new Dictionary<string, string>(StringComparer.Ordinal) { [ThreadOption] = v.Item1 }, suite.Videos, suite.Outputs) { Audios = suite.Audios })];
+        return [
+            .. new[] { (auto.Key, auto.Label) }.Concat(values.Select(v => (v, (v == "1" ? suite.ThreadLabelOne : suite.ThreadLabel).Replace("{n}", v, StringComparison.Ordinal))))
+                .Select(v => new SuiteStep(v.Item2, new Dictionary<string, string>(StringComparer.Ordinal) { [ThreadOption] = v.Item1 }, suite.Videos, suite.Outputs) { Audios = suite.Audios }),
+        ];
     }
 }

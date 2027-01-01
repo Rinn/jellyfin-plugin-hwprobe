@@ -79,7 +79,8 @@ public sealed class MemoryHeadroom(IHostPlatform platform)
             }
         }
 
-        return Read(CgroupRoot, "memory.max", "memory.current", "inactive_file") is ({ } limit, { } used) ? (limit, used)
+        return Read(CgroupRoot, "memory.max", "memory.current", "inactive_file") is ({ } limit, { } used)
+            ? (limit, used)
             : Read(CgroupRoot + "/memory", "memory.limit_in_bytes", "memory.usage_in_bytes", "total_inactive_file");
     }
 

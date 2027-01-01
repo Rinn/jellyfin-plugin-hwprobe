@@ -99,9 +99,10 @@ public static class SpeedCatalog
     {
         ArgumentNullException.ThrowIfNull(key);
         var parts = key.Split('|');
-        return parts.Length != 2 || FindOutput(parts[1]) is not { } output ? null
-            : output.Audio ? (FindAudio(parts[0]) is { } audio ? Test(audio, output) : null)
-            : FindVideo(parts[0]) is { } video ? Test(video, output) : null;
+        return parts.Length != 2 || FindOutput(parts[1]) is not { } output ? null :
+               output.Audio ? (FindAudio(parts[0]) is { } audio ? Test(audio, output) : null) :
+               FindVideo(parts[0]) is { } video ? Test(video, output) :
+               null;
     }
 
     /// <summary>Returns a catalog video.</summary>

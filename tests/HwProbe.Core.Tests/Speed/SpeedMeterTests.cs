@@ -187,9 +187,11 @@ public sealed class SpeedMeterTests
     public async Task SessionLimitIsNamed()
     {
         Task<IReadOnlyList<FfmpegRunResult>> LimitedAsync(int copies, TimeSpan content, CancellationToken ct) =>
-            Task.FromResult<IReadOnlyList<FfmpegRunResult>>([.. Enumerable.Range(0, copies).Select(i => i < 3
-                ? new FfmpegRunResult(FfmpegRunStatus.Exited, 0, string.Empty, string.Empty, (long)(content.TotalSeconds * 24), TimeSpan.FromSeconds(copies == 1 ? 6 : 9), null)
-                : new FfmpegRunResult(FfmpegRunStatus.Exited, 1, string.Empty, "OpenEncodeSessionEx failed: incompatible client key (21)", null, TimeSpan.FromSeconds(0.3), null))]);
+            Task.FromResult<IReadOnlyList<FfmpegRunResult>>([
+                .. Enumerable.Range(0, copies).Select(i => i < 3
+                    ? new FfmpegRunResult(FfmpegRunStatus.Exited, 0, string.Empty, string.Empty, (long)(content.TotalSeconds * 24), TimeSpan.FromSeconds(copies == 1 ? 6 : 9), null)
+                    : new FfmpegRunResult(FfmpegRunStatus.Exited, 1, string.Empty, "OpenEncodeSessionEx failed: incompatible client key (21)", null, TimeSpan.FromSeconds(0.3), null)),
+            ]);
 
         var measured = await SpeedMeter.MeasureAsync(LimitedAsync, SpeedMethod.Full, 24, countStreams: true, TestContext.Current.CancellationToken);
 

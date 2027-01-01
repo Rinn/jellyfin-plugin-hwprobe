@@ -40,23 +40,27 @@ public static class SyntheticJob
         // without needing the server's subtitle extraction.
         var subtitle = cell.InternalSubtitleIndex is { } index
             ? new MediaStream { Index = index, Type = MediaStreamType.Subtitle, Codec = cell.InternalSubtitleCodec }
-            : cell.SubtitlePath is null && cell.GraphicalSubtitlePath is null ? null : new MediaStream
-            {
-                Index = 2,
-                Type = MediaStreamType.Subtitle,
-                Codec = cell.GraphicalSubtitlePath is null ? "ass" : "PGSSUB",
-                IsExternal = true,
-                Path = cell.GraphicalSubtitlePath ?? cell.SubtitlePath,
-            };
+            : cell.SubtitlePath is null && cell.GraphicalSubtitlePath is null
+                ? null
+                : new MediaStream
+                {
+                    Index = 2,
+                    Type = MediaStreamType.Subtitle,
+                    Codec = cell.GraphicalSubtitlePath is null ? "ass" : "PGSSUB",
+                    IsExternal = true,
+                    Path = cell.GraphicalSubtitlePath ?? cell.SubtitlePath,
+                };
 
-        var audio = !cell.Audio ? null : new MediaStream
-        {
-            Index = cell.AudioIndex,
-            Type = MediaStreamType.Audio,
-            Codec = cell.AudioCodec,
-            Channels = cell.AudioChannels,
-            SampleRate = 48000,
-        };
+        var audio = !cell.Audio
+            ? null
+            : new MediaStream
+            {
+                Index = cell.AudioIndex,
+                Type = MediaStreamType.Audio,
+                Codec = cell.AudioCodec,
+                Channels = cell.AudioChannels,
+                SampleRate = 48000,
+            };
 
         var source = new MediaSourceInfo
         {

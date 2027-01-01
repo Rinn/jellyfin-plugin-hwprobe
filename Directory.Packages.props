@@ -5,17 +5,17 @@
 
   <ItemGroup>
     <!-- Analyzers apply to every project. -->
-    <GlobalPackageReference Include="StyleCop.Analyzers" Version="1.2.0-beta.556" />
-    <GlobalPackageReference Include="Microsoft.VisualStudio.Threading.Analyzers" Version="18.7.23" />
-    <GlobalPackageReference Include="Nullable.Extended.Analyzer" Version="1.16.6891" />
+    <GlobalPackageReference Include="StyleCop.Analyzers" Version="1.3.180" />
+    <GlobalPackageReference Include="Microsoft.VisualStudio.Threading.Analyzers" Version="18.13.4" />
+    <GlobalPackageReference Include="Nullable.Extended.Analyzer" Version="1.19.0" />
   </ItemGroup>
 
   <ItemGroup>
     <PackageVersion Include="Jellyfin.Controller" Version="12.2.0" />
     <PackageVersion Include="Jellyfin.Model" Version="12.2.0" />
-    <PackageVersion Include="Meziantou.Framework.Win32.Jobs" Version="4.0.3" />
-    <PackageVersion Include="System.CommandLine" Version="2.0.12" />
-    <PackageVersion Include="xunit.v3" Version="4.0.1" />
-    <PackageVersion Include="YamlDotNet" Version="18.1.0" />
+    <PackageVersion Include="Meziantou.Framework.Win32.Jobs" Version="4.0.14" />
+    <PackageVersion Include="System.CommandLine" Version="3.0.1" />
+    <PackageVersion Include="xunit.v3" Version="4.0.4" />
+    <PackageVersion Include="YamlDotNet" Version="18.1.2" />
   </ItemGroup>
 </Project>

@@ -40,6 +40,18 @@ public sealed record SpeedOptions(SpeedMethod Method, IReadOnlyList<string> Vide
     /// <summary>Gets keys from <see cref="SpeedCatalog.Audios"/>.</summary>
     public IReadOnlyList<string> Audios { get; init; } = [];
 
+    /// <summary>Returns the low-power encoders a probe found missing, by backend, device, and output codec.</summary>
+    /// <param name="report">The probe's report.</param>
+    /// <returns>Every backend and codec whose <c>_lowpower</c> encode test didn't pass.</returns>
+    public static IReadOnlySet<(Model.HwType Type, string Device, string Codec)> MissingLowPower(Report.CapabilityReport report)
+    {
+        ArgumentNullException.ThrowIfNull(report);
+        const string Suffix = "_lowpower";
+        return report.Backends
+            .SelectMany(b => b.Encode.Where(e => e.Key.EndsWith(Suffix, StringComparison.Ordinal) && e.Value != Model.ProbeOutcome.Pass).Select(e => (b.Type, b.Device, e.Key[..^Suffix.Length])))
+            .ToHashSet();
+    }
+
     /// <summary>Returns the tests to run, video by video then audio input by audio input, in the order asked.</summary>
     /// <returns>The tests; unknown keys are left out.</returns>
     public IReadOnlyList<SpeedTest> Resolve()
@@ -67,17 +79,5 @@ public sealed record SpeedOptions(SpeedMethod Method, IReadOnlyList<string> Vide
             // Only decodes that ran and failed: untested and skipped ones weren't shown to fail, and Jellyfin decides NotUsed itself.
             DecodeUnsupported = report.Backends.SelectMany(b => b.Decode.Where(d => d.Value is not (Model.ProbeOutcome.Pass or Model.ProbeOutcome.NotUsed or Model.ProbeOutcome.Untested or Model.ProbeOutcome.Skipped)).Select(d => (b.Type, b.Device, d.Key))).ToHashSet(),
         };
-    }
-
-    /// <summary>Returns the low-power encoders a probe found missing, by backend, device, and output codec.</summary>
-    /// <param name="report">The probe's report.</param>
-    /// <returns>Every backend and codec whose <c>_lowpower</c> encode test didn't pass.</returns>
-    public static IReadOnlySet<(Model.HwType Type, string Device, string Codec)> MissingLowPower(Report.CapabilityReport report)
-    {
-        ArgumentNullException.ThrowIfNull(report);
-        const string Suffix = "_lowpower";
-        return report.Backends
-            .SelectMany(b => b.Encode.Where(e => e.Key.EndsWith(Suffix, StringComparison.Ordinal) && e.Value != Model.ProbeOutcome.Pass).Select(e => (b.Type, b.Device, e.Key[..^Suffix.Length])))
-            .ToHashSet();
     }
 }

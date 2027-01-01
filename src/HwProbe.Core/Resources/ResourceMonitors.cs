@@ -13,10 +13,10 @@ public static class ResourceMonitors
         ArgumentNullException.ThrowIfNull(process);
         try
         {
-            return OperatingSystem.IsWindowsVersionAtLeast(5, 1, 2600) ? new WindowsResourceMonitor(process)
-                : OperatingSystem.IsLinux() ? new LinuxResourceMonitor(process.Id, NativeMethods.ClockTicks())
-                : OperatingSystem.IsMacOS() ? new MacResourceMonitor(process.Id)
-                : null;
+            return OperatingSystem.IsWindowsVersionAtLeast(5, 1, 2600) ? new WindowsResourceMonitor(process) :
+                   OperatingSystem.IsLinux() ? new LinuxResourceMonitor(process.Id, NativeMethods.ClockTicks()) :
+                   OperatingSystem.IsMacOS() ? new MacResourceMonitor(process.Id) :
+                   null;
         }
         catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException or BadImageFormatException or System.ComponentModel.Win32Exception)
         {

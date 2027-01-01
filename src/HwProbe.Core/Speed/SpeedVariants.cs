@@ -18,9 +18,9 @@ internal static class SpeedVariants
         ArgumentNullException.ThrowIfNull(test);
         ArgumentNullException.ThrowIfNull(settings);
         var output = test.OutputCodec ?? "h264";
-        var cell = test.File is { } file ? FromFile(file, test, output, settings)
-            : test.Fixture is { } fixture ? FromClip(fixture, test, output, clips)
-            : throw new ArgumentException($"Test {test.Key} has neither a file nor a clip.", nameof(test));
+        var cell = test.File is { } file ? FromFile(file, test, output, settings) :
+                   test.Fixture is { } fixture ? FromClip(fixture, test, output, clips) :
+                   throw new ArgumentException($"Test {test.Key} has neither a file nor a clip.", nameof(test));
         return cell with
         {
             SourceWidth = test.Width,
