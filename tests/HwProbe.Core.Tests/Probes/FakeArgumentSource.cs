@@ -22,6 +22,9 @@ internal sealed class FakeArgumentSource : IArgumentSource, IArgumentSourceFacto
     /// <summary>Gets or sets the filter arguments tone-map cells get, or null for VideoToolbox's.</summary>
     public string? TonemapFilters { get; set; }
 
+    /// <summary>Gets or sets a value indicating whether tone-map cells get no tone-map filter, as Jellyfin's QSV chains give VPP after a software decoder.</summary>
+    public bool TonemapDropped { get; set; }
+
     /// <summary>Gets or sets the message of the <see cref="UnsafeProbeException"/> every hardware cell raises, or null for none.</summary>
     public string? Refusal { get; set; }
 
@@ -58,7 +61,9 @@ internal sealed class FakeArgumentSource : IArgumentSource, IArgumentSourceFacto
             HardwareEncoder = true,
             LowPowerEncoder = cell.LowPower,
             EncoderArgs = cell.LowPower ? " -low_power 1" : string.Empty,
-            HardwareTonemap = cell.Tonemap,
+            InputArgument = cell.SourcePath is null ? null : $"-i file:\"{cell.SourcePath}\"",
+            HardwareTonemap = cell.Tonemap && !TonemapDropped,
+            TonemapDropped = cell.Tonemap && TonemapDropped,
             HardwareDeinterlacer = cell.Interlaced && !NoHardwareDeinterlace ? "videotoolbox" : null,
         };
     }

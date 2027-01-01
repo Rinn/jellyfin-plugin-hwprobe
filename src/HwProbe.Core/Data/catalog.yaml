@@ -973,6 +973,8 @@ texts:
   noteSoftwareDecode: Decoded in software with this backend, then encoded on the GPU.
   noteSoftwareDecodeFailed: Decoded in software, as the probe found this GPU can't decode it, then encoded on the GPU.
   noteDecodeFailed: "Not measured: the probe found this GPU can't decode it."
+  # EncodingHelper.GetIntelQsvVaapiVidFiltersPrefered and GetIntelQsvDx11VidFiltersPrefered, v12.2: VPP turns OpenCL tone mapping off and tone maps only after a hardware decoder.
+  noteTonemapDropped: "Not measured: with VPP tone mapping on, Jellyfin doesn't tone map video it decodes in software."
   noteLowPowerDropped: Low power was dropped (see the Hardware Probe finding); ffmpeg used normal mode, so this is the normal-mode speed.
   lowPowerOptionH264: Intel Low-Power H.264 hardware encoder
   lowPowerOptionHevc: Intel Low-Power HEVC hardware encoder
@@ -1044,7 +1046,7 @@ outcomes:
   DeviceUnavailable: Device unavailable
   PermissionDenied: No permission to use the device
   CodecUnsupported: Not supported by this GPU
-  FilterUnsupported: Filter missing from ffmpeg
+  FilterUnsupported: Filter failed
   Timeout: Timed out
   SoftwareFallback: Fell back to software
   Skipped: Not tested

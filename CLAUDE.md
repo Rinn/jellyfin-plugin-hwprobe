@@ -94,6 +94,7 @@ The page should look and behave like a native Jellyfin dashboard page, stay calm
 7. **Replacing plugin DLLs under the same version and using Jellyfin's in-process restart marks the plugin NotSupported.** Stop and start the server instead, and reset `status` in the plugin's `meta.json` if it already happened.
 8. **Counting streams can exhaust a host.** Copies run flat out at once, and an Intel GPU's video surfaces are shared memory charged to no process (about 500 MB a 4K QSV copy), so 14 at once filled an 8 GB container and its OOM killer picked Jellyfin; without a limit the host hung. Every stream count goes through `CopyBudget`'s memory and CPU caps and memory guard (decode-only tests count none).
 9. **Never rename the package** (build.yaml `name`, `Plugin.Name`). Jellyfin removes an updated plugin's old folder by name, not GUID (`PluginManager.DiscoverPlugins`), so after an update both versions load and every `HwProbe/` route returns 500 (AmbiguousMatchException). Reproduced 2026-10-03 updating 0.10.2 to a renamed build.
+10. **Tone mapping can be on with no tone map.** With VPP tone mapping on, Jellyfin's QSV chains add no tone-map filter after a software decoder and keep OpenCL's off (`GetIntelQsvVaapiVidFiltersPrefered`, v12.2). A run of that chain times a transcode that isn't tone mapped. `ProbeArguments.TonemapDropped` marks it.
 
 ## Known limits
 

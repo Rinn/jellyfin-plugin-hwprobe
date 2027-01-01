@@ -216,7 +216,7 @@ public sealed class ProbeEngineTests : IDisposable
         var software = Assert.IsType<BackendReport>(report.Software);
         Assert.NotEqual(ProbeOutcome.Pass, software.Deinterlace["bwdif"]);
         var bwdif = Assert.Single(software.Settings, a => a.Setting == "DeinterlaceMethod:bwdif");
-        Assert.Equal((SettingState.LeaveOff, "Filter missing from ffmpeg"), (bwdif.State, bwdif.Note));
+        Assert.Equal((SettingState.LeaveOff, "Filter failed"), (bwdif.State, bwdif.Note));
     }
 
     /// <summary>A clean exit without hardware frames is a software fallback, so the smoke probe fails.</summary>

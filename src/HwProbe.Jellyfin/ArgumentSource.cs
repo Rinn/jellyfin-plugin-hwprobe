@@ -192,6 +192,13 @@ public sealed class ArgumentSource : IArgumentSource
             ? _helper.GetVideoProcessingFilterParam(state, CreateOptions(type, device, cell.VppTonemap ? cell with { VppTonemap = false } : cell with { Tonemap = false }), encoder)
             : filterArgs;
 
+        // With VPP on, Intel's QSV chains tag the video as HDR for tone-mapping, leave OpenCL off, and add the VPP tone-map only after a hardware decoder, so a video decoded in software differs from its untone-mapped chain in the tags alone (EncodingHelper.GetIntelQsvVaapiVidFiltersPrefered and GetIntelQsvDx11VidFiltersPrefered, v12.2).
+        var untonemapped = cell.Tonemap
+            ? _helper.GetVideoProcessingFilterParam(state, CreateOptions(type, device, cell with { Tonemap = false, VppTonemap = false, VideoToolboxTonemap = false }), encoder)
+            : filterArgs;
+        var tonemapDropped = !string.Equals(filterArgs, untonemapped, StringComparison.Ordinal)
+            && string.Equals(filterArgs.Replace(_helper.GetOverwriteColorPropertiesParam(state, true), _helper.GetOverwriteColorPropertiesParam(state, false), StringComparison.Ordinal), untonemapped, StringComparison.Ordinal);
+
         // Only the low-power flag is taken from the quality arguments, so a low-power cell differs from
         // its plain cell by that flag alone.
         var lowPower = cell.LowPower
@@ -214,7 +221,8 @@ public sealed class ArgumentSource : IArgumentSource
             LowPowerEncoder = lowPower,
             HardwareDecoder = _helper.HardwareDecoder(state, options),
             HardwareEncoder = !string.Equals(encoder, softwareEncoder, StringComparison.Ordinal),
-            HardwareTonemap = !string.Equals(filterArgs, withoutTonemap, StringComparison.Ordinal),
+            HardwareTonemap = !tonemapDropped && !string.Equals(filterArgs, withoutTonemap, StringComparison.Ordinal),
+            TonemapDropped = tonemapDropped,
             HardwareDeinterlacer = cell.Interlaced ? HardwareDeinterlacer(state, options, filterArgs) : null,
             OutputWidth = outputWidth,
         };

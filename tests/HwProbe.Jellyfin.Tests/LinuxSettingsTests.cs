@@ -28,6 +28,23 @@ public sealed class LinuxSettingsTests
         var args = await BuildAsync(type, vpp);
 
         Assert.True(args.HardwareTonemap);
+        Assert.False(args.TonemapDropped);
+    }
+
+    /// <summary>With VPP on and the video decoded in software, QSV adds no tone-map filter, and VAAPI tone-maps with OpenCL; neither is a VPP tone-map.</summary>
+    /// <param name="type">QSV or VAAPI.</param>
+    /// <param name="dropped">Whether the tone-map is dropped.</param>
+    /// <returns>A task representing the test.</returns>
+    [Theory(Skip = Skip, SkipUnless = nameof(TestEnvironment.IsLinux), SkipType = typeof(TestEnvironment))]
+    [InlineData(HwType.qsv, true)]
+    [InlineData(HwType.vaapi, false)]
+    public async Task VppTonemapAfterSoftwareDecodeIsDroppedOnQsvOnly(HwType type, bool dropped)
+    {
+        var vpp = Assert.Single(MatrixCatalog.For(type), c => c.Cell.VppTonemap).Cell with { HardwareDecode = false };
+
+        var args = await BuildAsync(type, vpp);
+
+        Assert.Equal((dropped, false), (args.TonemapDropped, args.HardwareTonemap));
     }
 
     /// <summary>With "Prefer OS native decoders" off, QSV decodes with a different decoder.</summary>

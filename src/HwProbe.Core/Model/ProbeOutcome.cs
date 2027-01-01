@@ -15,7 +15,7 @@ public enum ProbeOutcome
     /// <summary>The codec is not supported by the device or build.</summary>
     CodecUnsupported,
 
-    /// <summary>A filter in the chain is unsupported.</summary>
+    /// <summary>A filter in the chain failed, or is missing from the build.</summary>
     FilterUnsupported,
 
     /// <summary>The hard timeout fired.</summary>
