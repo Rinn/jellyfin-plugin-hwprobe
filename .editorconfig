@@ -63,3 +63,6 @@ dotnet_diagnostic.SA1633.severity = none
 dotnet_diagnostic.SA1101.severity = none
 # SA1309: conflicts with the _camelCase field convention above.
 dotnet_diagnostic.SA1309.severity = none
+
+# SA1143: rejects chained conditionals with each `: condition ? value` on its own line, the layout used throughout.
+dotnet_diagnostic.SA1143.severity = none

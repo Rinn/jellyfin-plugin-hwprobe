@@ -80,13 +80,15 @@ internal static class Reports
     {
         bool[] containers = [false, true];
         Dictionary<string, ProbeOutcome>[] resultSets = [[], new() { ["h264"] = ProbeOutcome.Pass, ["any_bwdif"] = ProbeOutcome.Pass, ["h264_keyframes"] = ProbeOutcome.Pass }];
-        return [.. (
-            from type in Enum.GetValues<HwType>()
-            from os in Enum.GetValues<HostOs>()
-            from container in containers
-            from results in resultSets
-            from advice in SettingsAdvisor.For(Backend(type, decode: results, encode: results, tonemap: results, deinterlace: results, subtitles: results), new AdviceContext(os, container, OpenclUnavailable: false))
-            select advice.Setting).Distinct(StringComparer.Ordinal)];
+        return [
+            .. (
+                from type in Enum.GetValues<HwType>()
+                from os in Enum.GetValues<HostOs>()
+                from container in containers
+                from results in resultSets
+                from advice in SettingsAdvisor.For(Backend(type, decode: results, encode: results, tonemap: results, deinterlace: results, subtitles: results), new AdviceContext(os, container, OpenclUnavailable: false))
+                select advice.Setting).Distinct(StringComparer.Ordinal),
+        ];
     }
 
     /// <summary>Returns an empty cell map.</summary>

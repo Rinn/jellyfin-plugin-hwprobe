@@ -405,12 +405,14 @@ public static class SpeedAdvisor
                     Group = GroupOf(key)?.Key,
                     Row = against[0].OtherRow,
                     Speeds = Slowest(against.Select(s => s.OtherMeasured)),
-                    Compared = [.. against.GroupBy(s => (s.Value, s.Row)).Select(g =>
-                {
-                    var streams = g.Where(s => s.Streams is not null).ToList();
-                    var fewest = streams.Count > 0 ? streams.Min(s => s.Streams) : null;
-                    return new SpeedComparedValue(g.Key.Value, g.Min(s => s.Speed), fewest, streams.Count > 0 && streams.Where(s => s.Streams == fewest).All(s => s.Capped)) { Row = g.Key.Row, Speeds = Slowest(g.Select(s => s.Measured)) };
-                })],
+                    Compared = [
+                        .. against.GroupBy(s => (s.Value, s.Row)).Select(g =>
+                        {
+                            var streams = g.Where(s => s.Streams is not null).ToList();
+                            var fewest = streams.Count > 0 ? streams.Min(s => s.Streams) : null;
+                            return new SpeedComparedValue(g.Key.Value, g.Min(s => s.Speed), fewest, streams.Count > 0 && streams.Where(s => s.Streams == fewest).All(s => s.Capped)) { Row = g.Key.Row, Speeds = Slowest(g.Select(s => s.Measured)) };
+                        }),
+                    ],
                     TestVideosOnly = against.All(s => s.Generated),
                 };
             }
@@ -489,12 +491,14 @@ public static class SpeedAdvisor
                 Streams = Fewest(speeds),
                 StreamsCapped = FewestCapped(speeds),
                 Speeds = speeds,
-                Compared = [.. values.Where(v => v.Value != chosen.Value).Select(v => new SpeedComparedValue(v.Value, v.Speeds.Min(o => o.Speed), Fewest(v.Speeds), FewestCapped(v.Speeds))
-                {
-                    Speeds = v.Speeds,
-                    Current = v.Value == serverValue,
-                    LowerQuality = IsBetterQuality(key, chosen.Value, v.Value, type) ? true : IsBetterQuality(key, v.Value, chosen.Value, type) ? false : null,
-                })],
+                Compared = [
+                    .. values.Where(v => v.Value != chosen.Value).Select(v => new SpeedComparedValue(v.Value, v.Speeds.Min(o => o.Speed), Fewest(v.Speeds), FewestCapped(v.Speeds))
+                    {
+                        Speeds = v.Speeds,
+                        Current = v.Value == serverValue,
+                        LowerQuality = IsBetterQuality(key, chosen.Value, v.Value, type) ? true : IsBetterQuality(key, v.Value, chosen.Value, type) ? false : null,
+                    }),
+                ],
             };
             yield return table;
             foreach (var s in setting.Where(s => s.Kind == SpeedSuggestionKind.Compatible))
@@ -687,11 +691,13 @@ public static class SpeedAdvisor
     private static IReadOnlyList<ResourceSaving> Common(IEnumerable<IReadOnlyList<ResourceSaving>> comparisons)
     {
         var all = comparisons.ToList();
-        return all.Count == 0 ? [] : [.. all[0]
-            .Select(s => s.Resource)
-            .Where(resource => all.All(c => c.Any(s => s.Resource == resource)))
-            .Select(resource => new ResourceSaving(resource, all.Min(c => c.First(s => s.Resource == resource).Fraction)))
-            .OrderByDescending(s => s.Fraction)];
+        return all.Count == 0 ? [] : [
+            .. all[0]
+                .Select(s => s.Resource)
+                .Where(resource => all.All(c => c.Any(s => s.Resource == resource)))
+                .Select(resource => new ResourceSaving(resource, all.Min(c => c.First(s => s.Resource == resource).Fraction)))
+                .OrderByDescending(s => s.Fraction),
+        ];
     }
 
     /// <summary>Reports whether a result is from a generated test clip rather than a film sample, library file, or downloaded recording.</summary>

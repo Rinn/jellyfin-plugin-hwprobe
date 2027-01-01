@@ -22,7 +22,6 @@
 
   <PropertyGroup Condition="'$(GITHUB_ACTIONS)' == 'true'">
     <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
-    <RestoreLockedMode>true</RestoreLockedMode>
   </PropertyGroup>
 
   <!-- Without git, CI paths would leak into generated type names (regex source generator). -->

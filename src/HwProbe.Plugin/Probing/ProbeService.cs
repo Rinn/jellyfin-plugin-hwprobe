@@ -294,24 +294,26 @@ public sealed partial class ProbeService : IDisposable
     {
         var report = await LatestJsonAsync(cancellationToken) is { } json ? ReportStore.Deserialize(json) : null;
         var configured = report is null ? ServerBackend().Type : PreferredBackend(report);
-        return [.. Catalog.Default.Suites.Select(s =>
-        {
-            var steps = SpeedSuites.Steps(s, Environment.ProcessorCount, ServerSpeedSettings(), configured);
-            var backends = SpeedSuites.Backends(s, configured);
-            return new SuiteInfo(
-                s.Key,
-                s.Name,
-                s.Description,
-                [.. steps.Select(step => step.Label)],
-                backends,
-                report is not null && SpeedSuites.Offered(s, report, configured),
-                steps.Sum(step => step.VideoMeasurements(backends)),
-                s.Method ?? Catalog.Default.SuiteMethod,
-                s.Notes)
+        return [
+            .. Catalog.Default.Suites.Select(s =>
             {
-                AudioMeasurements = steps.Sum(step => step.AudioMeasurements(backends)),
-            };
-        })];
+                var steps = SpeedSuites.Steps(s, Environment.ProcessorCount, ServerSpeedSettings(), configured);
+                var backends = SpeedSuites.Backends(s, configured);
+                return new SuiteInfo(
+                    s.Key,
+                    s.Name,
+                    s.Description,
+                    [.. steps.Select(step => step.Label)],
+                    backends,
+                    report is not null && SpeedSuites.Offered(s, report, configured),
+                    steps.Sum(step => step.VideoMeasurements(backends)),
+                    s.Method ?? Catalog.Default.SuiteMethod,
+                    s.Notes)
+                {
+                    AudioMeasurements = steps.Sum(step => step.AudioMeasurements(backends)),
+                };
+            }),
+        ];
     }
 
     /// <summary>Pauses or resumes the running speed run; a pause takes effect when the current measurement finishes.</summary>

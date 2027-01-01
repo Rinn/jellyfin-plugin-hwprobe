@@ -142,9 +142,11 @@ public sealed class ProbeEngine : IDisposable
                 Architecture = host.Architecture,
             },
             new StageASummary([.. caps.Hwaccels.Order(StringComparer.Ordinal)], caps.BuildStatus, caps.FilterOptions),
-            [.. run.Backends
-                .Select(b => b.Verdict == BackendVerdict.Viable || run.Unfixable.Contains(new DeviceCandidate(b.Type, b.Device)) ? b : b with { Fix = Hints.FixFor(b.Verdict, b.Type, host.Os, host.Container is not null) })
-                .OrderBy(b => b.Type).ThenBy(b => b.Device, StringComparer.Ordinal)],
+            [
+                .. run.Backends
+                    .Select(b => b.Verdict == BackendVerdict.Viable || run.Unfixable.Contains(new DeviceCandidate(b.Type, b.Device)) ? b : b with { Fix = Hints.FixFor(b.Verdict, b.Type, host.Os, host.Container is not null) })
+                    .OrderBy(b => b.Type).ThenBy(b => b.Device, StringComparer.Ordinal),
+            ],
             run.Findings,
             run.Probes)
         {
