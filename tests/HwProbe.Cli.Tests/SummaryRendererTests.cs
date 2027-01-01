@@ -65,6 +65,19 @@ public sealed class SummaryRendererTests
         Assert.Equal(expected.ReplaceLineEndings("\n"), SummaryRenderer.Render(report));
     }
 
+    /// <summary>A failed VPP tone map quotes the driver's refusal of HDR, which comes before the filter graph's own failure lines.</summary>
+    [Fact]
+    public void VppTonemapFailureQuotesTheDriver()
+    {
+        // As jellyfin-ffmpeg 8.1.4 logged it on Apollo Lake (iHD 26.4.5).
+        var stderr = "[Parsed_tonemap_vaapi_2 @ 0x7f66c00029c0] VAAPI driver doesn't support HDR\n[Parsed_tonemap_vaapi_2 @ 0x7f66c00029c0] Failed to configure output pad on Parsed_tonemap_vaapi_2\n[vf#0:0 @ 0x55dcaf956440] Error reinitializing filters!\n";
+        var report = Reports.With(
+            [Reports.Backend(HwType.qsv, "/dev/dri/renderD128", tier: PipelineTier.FullOpencl, tonemap: new Dictionary<string, ProbeOutcome> { ["vpp"] = ProbeOutcome.FilterUnsupported })],
+            probes: [Probe("qsv:/dev/dri/renderD128:Matrix:Tonemap:vpp", ProbeOutcome.FilterUnsupported, "A filter failed.", stderr)]);
+
+        Assert.Contains("> [Parsed_tonemap_vaapi_2 @ 0x7f66c00029c0] VAAPI driver doesn't support HDR\n", SummaryRenderer.Render(report), StringComparison.Ordinal);
+    }
+
     /// <summary>Builds a probe result.</summary>
     /// <param name="id">Probe ID.</param>
     /// <param name="outcome">Outcome.</param>

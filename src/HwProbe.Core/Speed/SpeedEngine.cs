@@ -481,7 +481,7 @@ public sealed class SpeedEngine : IDisposable
     /// <param name="test">The test.</param>
     /// <param name="cell">The cell to generate.</param>
     /// <param name="cancellationToken">Cancels waiting for the lock.</param>
-    /// <returns>The command line and environment, or null when no command can be built.</returns>
+    /// <returns>The command line and environment, or null when no command can be built or it isn't measured.</returns>
     private Task<string?> CommandAsync(IArgumentSource source, HwType type, string device, SpeedTest test, ProbeCell cell, CancellationToken cancellationToken) =>
         _gate.RunAsync(
             ct =>
@@ -489,6 +489,13 @@ public sealed class SpeedEngine : IDisposable
                 try
                 {
                     var args = source.Build(type, device.Length == 0 ? null : device, cell);
+
+                    // Earlier versions measured it, and those results mustn't be reused.
+                    if (args.TonemapDropped)
+                    {
+                        return Task.FromResult<string?>(null);
+                    }
+
                     var environment = string.Join('\n', args.Environment.OrderBy(e => e.Key, StringComparer.Ordinal).Select(e => e.Key + "=" + e.Value));
                     return Task.FromResult<string?>(SpeedCommandLine.Build(args, SpeedMeter.Content, test.DecodeOnly, test.StartAt) + "\n" + environment);
                 }
@@ -616,6 +623,12 @@ public sealed class SpeedEngine : IDisposable
                 if (softwareStep is not null)
                 {
                     return new SpeedResult(type, device, test.Key, string.Empty, null, null, false, softwareStep == "decoded" && !cell.HardwareDecode ? Data.Catalog.Text("noteDecodeFailed") : $"Not measured: {softwareStep} in software with this backend.");
+                }
+
+                // The run would time a transcode that isn't tone-mapped, the tone-mapping off step's.
+                if (args.TonemapDropped)
+                {
+                    return new SpeedResult(type, device, test.Key, string.Empty, null, null, false, Data.Catalog.Text("noteTonemapDropped"));
                 }
 
                 var note = !softwareDecode ? null : Data.Catalog.Text(cell.HardwareDecode ? "noteSoftwareDecode" : "noteSoftwareDecodeFailed");

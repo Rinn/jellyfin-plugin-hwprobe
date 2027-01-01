@@ -44,6 +44,9 @@ public static class StderrMarkers
         "No such filter",
         "Error initializing filter",
         "Error reinitializing filters",
+
+        // libavfilter/vf_tonemap_vaapi.c, when the driver reports no HDR tone-mapping. Observed with jellyfin-ffmpeg 8.1.4 on Apollo Lake (iHD 26.4.5).
+        "VAAPI driver doesn't support HDR",
     ];
 
     /// <summary>Codec failures, including a hwaccel that could not set up for the stream.</summary>
