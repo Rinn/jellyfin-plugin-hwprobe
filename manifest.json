@@ -3,6 +3,14 @@
     "guid": "6c1f2f6e-3a4b-4d8e-9f2a-7b5c8d1e0a93",
     "versions": [
       {
+        "version": "1.4.11.0",
+        "changelog": "- Security fixes in the bundled libraries and in the command-line tool's .NET runtime.",
+        "targetAbi": "12.2.0.0",
+        "sourceUrl": "https://github.com/Rinn/jellyfin-plugin-hwprobe/releases/download/v1.4.11/hwprobe-plugin_1.4.11.0.zip",
+        "checksum": "4753258d7fc789f039a441d80f97622e",
+        "timestamp": "2027-01-01T16:34:52Z"
+      },
+      {
         "version": "1.4.10.0",
         "changelog": "- Tested with Jellyfin 12.4.\n- .NET security update for the command-line tool.",
         "targetAbi": "12.2.0.0",
