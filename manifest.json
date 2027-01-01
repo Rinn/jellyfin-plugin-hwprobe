@@ -3,6 +3,14 @@
     "guid": "6c1f2f6e-3a4b-4d8e-9f2a-7b5c8d1e0a93",
     "versions": [
       {
+        "version": "1.4.12.0",
+        "changelog": "- Performance tests no longer time VPP tone mapping on video that Jellyfin decodes in software, as Jellyfin doesn't tone map it there.\n- A failed filter in a probe is reported as \"Filter failed\", where it said \"Filter missing from ffmpeg\".",
+        "targetAbi": "12.2.0.0",
+        "sourceUrl": "https://github.com/Rinn/jellyfin-plugin-hwprobe/releases/download/v1.4.12/hwprobe-plugin_1.4.12.0.zip",
+        "checksum": "f58454bd29a0b53f3c8e3eb7966ac837",
+        "timestamp": "2027-01-01T20:55:57Z"
+      },
+      {
         "version": "1.4.11.0",
         "changelog": "- Security fixes in the bundled libraries and in the command-line tool's .NET runtime.",
         "targetAbi": "12.2.0.0",
